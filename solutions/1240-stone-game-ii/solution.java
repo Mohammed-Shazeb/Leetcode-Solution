@@ -13,10 +13,10 @@ class Solution {
 
         for(int x=1; x<=Math.min(2*M,n-i); x++) {
             stones += piles[i+x-1];
-            if(person == 1) {       // alice
+            // alice
+            if(person == 1) {
                 result = Math.max(result, stones + solve(piles, 0, i+x, Math.max(M,x)));
-            }
-            else {       // bob
+            } else {
                 result = Math.min(result, solve(piles, 1, i+x, Math.max(M,x)));
             }
         }
