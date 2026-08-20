@@ -8,7 +8,70 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      - name: Validate LeetCode submissions payload
+        id: preflight
+        env:
+          LEETCODE_CSRF_TOKEN: ${{ secrets.LEETCODE_CSRF_TOKEN }}
+          LEETCODE_SESSION: ${{ secrets.LEETCODE_SESSION }}
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+
+          const setOutput = (name, value) => {
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, `${name}=${value}\n`);
+          };
+
+          const query = {
+            query: `query ($offset: Int!, $limit: Int!, $slug: String) {
+              submissionList(offset: $offset, limit: $limit, questionSlug: $slug) {
+                submissions {
+                  id
+                }
+              }
+            }`,
+            variables: { offset: 0, limit: 1, slug: null },
+          };
+
+          const headers = {
+            "content-type": "application/json",
+            origin: "https://leetcode.com",
+            referer: "https://leetcode.com",
+            cookie: `csrftoken=${process.env.LEETCODE_CSRF_TOKEN}; LEETCODE_SESSION=${process.env.LEETCODE_SESSION};`,
+            "x-csrftoken": process.env.LEETCODE_CSRF_TOKEN,
+          };
+
+          async function main() {
+            const response = await fetch("https://leetcode.com/graphql/", {
+              method: "POST",
+              headers,
+              body: JSON.stringify(query),
+            });
+
+            if (!response.ok) {
+              console.warn(`LeetCode preflight check failed with status ${response.status}. Skipping sync.`);
+              setOutput("should_sync", "false");
+              return;
+            }
+
+            const payload = await response.json();
+            const submissions = payload?.data?.submissionList?.submissions;
+
+            if (Array.isArray(submissions)) {
+              setOutput("should_sync", "true");
+              return;
+            }
+
+            console.warn("LeetCode preflight check returned an unexpected submissions payload. Skipping sync.");
+            setOutput("should_sync", "false");
+          }
+
+          main().catch((error) => {
+            console.warn(`LeetCode preflight check failed: ${error.message}. Skipping sync.`);
+            setOutput("should_sync", "false");
+          });
+          NODE
       - name: Sync
+        if: steps.preflight.outputs.should_sync == 'true'
         uses: joshcai/leetcode-sync@v1.7
         with:
           github-token: ${{ github.token }}
