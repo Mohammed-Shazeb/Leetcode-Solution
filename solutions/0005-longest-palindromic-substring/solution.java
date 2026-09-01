@@ -3,13 +3,6 @@ class Solution {
 
     public String LongestCommonSubstring(String s1, String s2, int n, int m, int dp[][]) {
 
-        for (int i = 0; i < n + 1; i++) {
-            dp[i][0] = 0;
-        }
-        for (int j = 0; j < m + 1; j++) {
-            dp[0][j] = 0;
-        }
-
         int maxLen = 0;
         int endIndex = 0;
 
