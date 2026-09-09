@@ -11,14 +11,27 @@
  */
 public class Solution {
     public ListNode getIntersectionNode(ListNode headA, ListNode headB) {
-        ListNode a = headA;
-        ListNode b = headB;
 
-        while(a!=b){
-            a = (a!=null) ? a.next:headB;
-            b = (b!=null) ? b.next:headA;
-        }
-        return a;
-        
+    Set<ListNode> set = new HashSet<>();
+
+    ListNode curr = headA;
+
+    while (curr != null) {
+        set.add(curr);
+        curr = curr.next;
     }
+
+    curr = headB;
+
+    while (curr != null) {
+        if (set.contains(curr)) {
+            return curr;
+        }
+        curr = curr.next;
+    }
+
+    return null;
 }
+}
+
+
