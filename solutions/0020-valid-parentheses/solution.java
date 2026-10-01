@@ -1,5 +1,3 @@
-import java.util.*;
-
 class Solution {
     public static boolean isValid(String s) {
         char ch;
@@ -23,9 +21,5 @@ class Solution {
             return true;
         }
         return false;
-    }
-    public static void main(String []args){
-        String s = "(){}[]";
-        System.out.println(isValid(s)); 
     }
 }
