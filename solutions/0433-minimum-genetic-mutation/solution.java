@@ -30,13 +30,13 @@ class Solution {
                         if(ch == original) continue;
 
                         sb.setCharAt(i, ch);
-                        
                         String neighbour = sb.toString();
 
                         if(bankSet.contains(neighbour) && !visited.contains(neighbour)) {
                             visited.add(neighbour);
                             q.add(neighbour);
                         }
+                        
                     }
                     sb.setCharAt(i, original);
                 }
